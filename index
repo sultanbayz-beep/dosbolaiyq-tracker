@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Дос болайық Бағдарламасы - Миссия Трекер (Фиолетовый)</title>
+    <!-- Подключение Tailwind CSS --><script src="https://cdn.tailwindcss.com"></script>
+    <!-- Подключение Google Fonts: Montserrat для заголовков, Inter для текста --><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        /* Основные цвета */
+        :root {
+            --primary-color: #8B5CF6; /* Фиолетовый (Violet 500) */
+            --primary-dark: #7C3AED;  /* Темный фиолетовый (Violet 600) */
+            --primary-light: #EDE9FE; /* Светлый фиолетовый (Violet 100) */
+            --success-color: #10B981; /* Зеленый (Emerald 500) */
+            --warning-color: #F59E0B; /* Оранжевый (Amber 500) */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(to right bottom, #f3f4f6, #e5e7eb); /* Светло-серый градиент */
+            color: #334155; 
+        }
+        h1, h2 {
+            font-family: 'Montserrat', sans-serif;
+        }
+        .card {
+            background-color: #ffffff;
+            border-radius: 1.25rem;
+            box-shadow: 0 15px 30px -10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.15);
+        }
+        .mission-item {
+            border-left-width: 8px;
+            border-radius: 0.75rem;
+            overflow: hidden;
+            transition: all 0.2s ease-in-out;
+        }
+        .mission-item:hover {
+            transform: scale(1.01);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+        }
+        /* Стили кнопок */
+        .btn-status {
+            padding: 0.75rem 1.5rem;
+            border-radius: 9999px; 
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: all 0.2s ease-in-out;
+            color: white; /* Все кнопки белые */
+        }
+        .btn-status-completed {
+            background: linear-gradient(to right, var(--success-color), #059669); 
+            box-shadow: 0 4px 10px rgba(16, 185, 129, 0.3);
+        }
+        .btn-status-completed:hover {
+            background: linear-gradient(to right, #059669, #047857);
+        }
+        .btn-status-pending {
+            background: linear-gradient(to right, var(--warning-color), #D97706);
+            box-shadow: 0 4px 10px rgba(245, 158, 11, 0.3);
+            opacity: 0.8;
+            cursor: not-allowed;
+        }
+        .btn-status-not-started {
+            background: linear-gradient(to right, var(--primary-color), var(--primary-dark)); /* Фиолетовый градиент */
+            box-shadow: 0 4px 10px rgba(139, 92, 246, 0.4);
+        }
+        .btn-status-not-started:hover {
+            background: linear-gradient(to right, var(--primary-dark), #6D28D9);
+            box-shadow: 0 6px 15px rgba(139, 92, 246, 0.5);
+        }
+
+        /* Кастомные списки */
+        .list-style-custom li::before {
+            content: '💜'; /* Фиолетовое сердечко для красоты */
+            position: absolute;
+            left: 0;
+            font-size: 1.1em;
+        }
+        .ol-style-custom li::before {
+            background-color: var(--primary-color); /* Фиолетовый кружок */
+            box-shadow: 0 2px 5px rgba(139, 92, 246, 0.4);
+        }
+    </style>
+</head>
+<body class="min-h-screen">
+
+    <div id="loading" class="fixed inset-0 bg-white bg-opacity-90 flex items-center justify-center z-50">
+        <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-primary-color"></div>
+        <p class="ml-3 text-gray-700">Жүктелуде... (Загрузка...)</p>
+    </div>
+
+    <div id="app" class="container mx-auto p-4 sm:p-8 pt-10 hidden">
+        <header class="mb-10 text-center">
+            <h1 class="text-4xl sm:text-5xl font-extrabold text-primary-dark flex items-center justify-center mb-2 animate-pulse-slow">
+                <span class="mr-3 text-5xl">✨</span> Дос болайық бағдарламасы
+            </h1>
+            <p id="auth-status" class="text-sm text-gray-500 mt-2">
+                Ағымдағы пайдаланушы ID: <span id="user-id" class="font-mono text-xs bg-gray-100 p-1 rounded-md">Жүктелуде...</span>
+            </p>
+        </header>
+
+        <!-- Блок общей информации --><div class="card p-6 sm:p-8 mb-10">
+            <h2 class="text-2xl sm:text-3xl font-bold text-gray-800 mb-4 flex items-center">
+                <span class="mr-3 text-primary-color">💡</span> Оқушыларға арналған 4 интерактивті миссия
+            </h2>
+            <p class="text-gray-600 mb-6 leading-relaxed">
+                Әр миссия аяқталған соң фото/видео жүктеп, ұпай алу. Бұл бағдарлама достықты нығайтып, жақсылық жасауға шақырады.
+            </p>
+            <ul class="list-style-custom text-gray-700 space-y-2 pl-4 text-lg">
+                <li>Жақсылық жаса күні</li>
+                <li>Досыңды қолда</li>
+                <li>Қақтығысты шешу миссиясы</li>
+                <li>Жылы сөз флешмобы</li>
+            </ul>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <!-- Блок "Миссиялар тізімі" (Список миссий) --><div class="lg:col-span-2">
+                <h2 class="text-3xl font-bold text-gray-800 mb-6 border-b-4 border-primary-color pb-3 flex items-center">
+                    <span class="mr-3 text-primary-color">🚀</span> Миссиялар тізімі
+                </h2>
+                <div id="missions-list" class="space-y-6">
+                    <!-- Миссии будут загружены сюда из Firestore --></div>
+            </div>
+
+            <!-- Блок "Қалай қатысу керек?" (Как участвовать?) --><div class="lg:col-span-1 card p-6 sm:p-8 border-l-8 border-primary-color bg-primary-light bg-opacity-70">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+                    <span class="text-primary-dark mr-3 text-3xl">❓</span> Қалай қатысу керек?
+                </h2>
+                <ol class="ol-style-custom space-y-4 counter-reset:item;">
+                    <li>Миссия таңдау</li>
+                    <li>Іс-әрекеті орындау</li>
+                    <li>Фото/видеоны жүктеу</li>
+                    <li>Ұпай алу және рейтингке ену</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <!-- Модальное окно для загрузки отчета --><div id="report-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center z-50 p-4">
+        <div class="card p-8 rounded-xl shadow-2xl max-w-lg w-full transform transition-all duration-300 scale-95 opacity-0" id="report-modal-content">
+            <h3 class="text-2xl font-bold text-gray-800 mb-4" id="modal-title">Отчет жіберу</h3>
+            <p class="text-gray-600 mb-6">Миссияны орындау туралы қысқаша мәлімет беріп, фото немесе видеоңызды жүктеңіз.</p>
+            <form id="report-form">
+                <div class="mb-4">
+                    <label for="report-text" class="block text-gray-700 font-semibold mb-2">Миссия туралы түсініктеме (Есеп):</label>
+                    <textarea id="report-text" rows="4" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-primary-color focus:border-primary-color outline-none resize-y" placeholder="Орындаған әрекеттеріңізді сипаттаңыз..."></textarea>
+                </div>
+                <div class="mb-6">
+                    <label for="report-file" class="block text-gray-700 font-semibold mb-2">Фото/Видео (Жүктеу функциясы уақытша өшірулі):</label>
+                    <input type="file" id="report-file" disabled class="w-full p-3 border border-gray-300 rounded-lg bg-gray-100 text-gray-500 cursor-not-allowed" />
+                    <p class="text-sm text-red-500 mt-1">Нақты файлды жүктеу функциясы серверлік инфрақұрылымды қажет етеді және бұл мысалда қарастырылмаған.</p>
+                </div>
+                <div class="flex justify-end space-x-3">
+                    <button type="button" onclick="closeReportModal()" class="px-6 py-2 bg-gray-300 text-gray-800 rounded-full hover:bg-gray-400 font-semibold transition duration-150">Жабу</button>
+                    <button type="submit" class="px-8 py-2 bg-primary-color text-white rounded-full hover:bg-primary-dark font-bold transition duration-150 shadow-lg shadow-primary-color/50">Жіберу</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Модальное окно сообщения --><div id="message-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 hidden items-center justify-center z-50 p-4">
+        <div class="card p-6 rounded-xl shadow-2xl max-w-sm w-full text-center transform transition-all duration-300 scale-95 opacity-0" id="message-modal-content">
+            <h3 class="text-xl font-bold text-gray-800 mb-3" id="message-title">Хабарлама</h3>
+            <p class="text-gray-600 mb-4" id="message-body"></p>
+            <button onclick="closeMessageModal()" class="px-6 py-2 bg-primary-color text-white rounded-full hover:bg-primary-dark font-semibold transition duration-150 shadow-md shadow-primary-color/50">Жарайды</button>
+        </div>
+    </div>
+
+    <script type="module">
+        // Импорт Firebase модулей
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, onSnapshot, collection, query, updateDoc, where } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Глобальные переменные из среды Canvas (обязательны для использования)
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        let db;
+        let auth;
+        let userId = null;
+        let isAuthReady = false;
+
+        // Настройка уровня логирования для отладки
+        setLogLevel('Debug');
+
+        // Определение модальных окон
+        const reportModal = document.getElementById('report-modal');
+        const reportModalContent = document.getElementById('report-modal-content');
+        const messageModal = document.getElementById('message-modal');
+        const messageModalContent = document.getElementById('message-modal-content');
+        const messageTitle = document.getElementById('message-title');
+        const messageBody = document.getElementById('message-body');
+        const reportForm = document.getElementById('report-form');
+        let currentMissionId = null;
+
+        // Анимация открытия модальных окон
+        function openModalAnimation(modal, content) {
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            setTimeout(() => {
+                content.classList.remove('scale-95', 'opacity-0');
+                content.classList.add('scale-100', 'opacity-100');
+            }, 10); // Небольшая задержка для срабатывания transition
+        }
+
+        // Анимация закрытия модальных окон
+        function closeModalAnimation(modal, content, callback) {
+            content.classList.remove('scale-100', 'opacity-100');
+            content.classList.add('scale-95', 'opacity-0');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                if (callback) callback();
+            }, 300); // Соответствует длительности transition
+        }
+
+        // Функция отображения сообщения (заменяет alert())
+        function showMessageModal(title, body) {
+            messageTitle.textContent = title;
+            messageBody.textContent = body;
+            openModalAnimation(messageModal, messageModalContent);
+        }
+
+        function closeMessageModal() {
+            closeModalAnimation(messageModal, messageModalContent);
+        }
+
+        // Функция для открытия модального окна отчета
+        window.openReportModal = (missionId, missionTitle) => {
+            currentMissionId = missionId;
+            document.getElementById('modal-title').textContent = `${missionTitle}: Отчет жіберу`;
+            openModalAnimation(reportModal, reportModalContent);
+        };
+
+        // Функция для закрытия модального окна отчета
+        window.closeReportModal = () => {
+            closeModalAnimation(reportModal, reportModalContent, () => {
+                reportForm.reset();
+                currentMissionId = null;
+            });
+        };
+
+        // Обработчик отправки отчета
+        reportForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            if (!userId) {
+                showMessageModal("Қате", "Пайдаланушы анықталмаған. Қайта жүктеңіз.");
+                return;
+            }
+            if (!currentMissionId) {
+                 showMessageModal("Қате", "Миссия идентификаторы жоқ.");
+                 return;
+            }
+
+            const reportText = document.getElementById('report-text').value.trim();
+
+            if (reportText.length < 10) {
+                showMessageModal("Назар аударыңыз", "Есеп тым қысқа. Толығырақ сипаттаңыз.");
+                return;
+            }
+
+            // Путь к документу пользователя для конкретной миссии
+            const userMissionDocRef = doc(db, `artifacts/${appId}/users/${userId}/missions`, currentMissionId);
+
+            try {
+                await setDoc(userMissionDocRef, {
+                    status: 'PENDING', // В ожидании проверки
+                    reportText: reportText,
+                    submissionDate: new Date().toISOString(),
+                }, { merge: true }); // Используем merge, чтобы не перезаписать другие поля
+
+                closeReportModal();
+                showMessageModal("Сәтті жіберілді", "Сіздің есебіңіз жіберілді. Тексеруді күтіңіз!");
+
+            } catch (error) {
+                console.error("Error submitting report: ", error);
+                showMessageModal("Қате", `Есепті жіберу кезінде қате пайда болды: ${error.message}`);
+            }
+        });
+
+        // Функция инициализации Firebase
+        const initFirebase = async () => {
+            if (!firebaseConfig) {
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('app').innerHTML = '<p class="text-red-600 p-8 text-center text-lg">Firebase конфигурациясы жоқ. Қажетті айнымалыларды тексеріңіз.</p>';
+                document.getElementById('app').classList.remove('hidden');
+                return;
+            }
+
+            try {
+                const app = initializeApp(firebaseConfig);
+                db = getFirestore(app);
+                auth = getAuth(app);
+
+                // Аутентификация
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    // Анонимная аутентификация, если токен не предоставлен
+                    await signInAnonymously(auth);
+                }
+
+                // Слушатель состояния аутентификации
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        document.getElementById('user-id').textContent = userId;
+                    } else {
+                        // Если анонимная аутентификация не удалась, генерируем случайный ID
+                        userId = crypto.randomUUID();
+                        document.getElementById('user-id').textContent = userId + " (Анонимді)";
+                    }
+                    isAuthReady = true;
+                    fetchMissions(); // Запускаем загрузку данных после аутентификации
+                    document.getElementById('loading').classList.add('hidden');
+                    document.getElementById('app').classList.remove('hidden');
+                });
+
+            } catch (error) {
+                console.error("Error during Firebase initialization or sign-in:", error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('app').innerHTML = `<p class="text-red-600 p-8 text-center text-lg">Firebase іске қосу қатесі: ${error.message}</p>`;
+                document.getElementById('app').classList.remove('hidden');
+            }
+        };
+
+        // Общие данные миссий (оставил те же, что и были)
+        const allMissions = [
+            { id: 'mission_respect_friendship', title: 'Құрмет пен достық', description: 'Достық апталығы: 5 күндік челлендж', defaultStatus: 'NOT_STARTED' },
+            { id: 'mission_eco', title: 'Эко-миссия', description: 'Мектеп ауласын тазалау, постер байқауы', defaultStatus: 'COMPLETED' },
+            { id: 'mission_dos_bolaiyq', title: 'Дос болайық', description: 'Достық пен қолдауға бағытталған тапсырмалар', defaultStatus: 'COMPLETED' },
+            { id: 'mission_kindness_day', title: 'Жақсылық жаса күні', description: 'Бір күндік жақсылық акциясын ұйымдастыру', defaultStatus: 'NOT_STARTED' },
+        ];
+
+
+        // Функция для загрузки и отображения миссий
+        const fetchMissions = () => {
+            if (!isAuthReady || !userId || !db) return;
+
+            const missionsRef = collection(db, `artifacts/${appId}/users/${userId}/missions`);
+            const q = query(missionsRef);
+
+            onSnapshot(q, (snapshot) => {
+                const userMissionStatuses = {};
+                snapshot.forEach((doc) => {
+                    userMissionStatuses[doc.id] = doc.data().status;
+                });
+
+                renderMissions(userMissionStatuses);
+
+            }, (error) => {
+                console.error("Error fetching missions snapshot: ", error);
+                showMessageModal("Қате", "Миссия мәртебесін жүктеу кезінде қате пайда болды.");
+            });
+        };
+
+        // Функция отрисовки миссий
+        function renderMissions(userMissionStatuses) {
+            const missionsListContainer = document.getElementById('missions-list');
+            missionsListContainer.innerHTML = '';
+
+            allMissions.forEach(mission => {
+                const status = userMissionStatuses[mission.id] || mission.defaultStatus;
+
+                let statusText = '';
+                let buttonClass = '';
+                let buttonText = '';
+                let isButtonDisabled = false;
+                let borderColor = '';
+
+                switch (status) {
+                    case 'COMPLETED':
+                        statusText = 'Орындалды';
+                        buttonClass = 'btn-status-completed';
+                        buttonText = 'Қайта жіберу';
+                        borderColor = 'border-success-color'; // Используем CSS переменную
+                        break;
+                    case 'PENDING':
+                        statusText = 'Тексеруде';
+                        buttonClass = 'btn-status-pending';
+                        buttonText = 'Күту';
+                        isButtonDisabled = true;
+                        borderColor = 'border-warning-color'; // Используем CSS переменную
+                        break;
+                    case 'NOT_STARTED':
+                    default:
+                        statusText = 'Бастау';
+                        buttonClass = 'btn-status-not-started';
+                        buttonText = 'Бастау';
+                        borderColor = 'border-primary-color'; // Используем CSS переменную
+                        break;
+                }
+
+                const missionElement = document.createElement('div');
+                missionElement.className = `mission-item card flex flex-col sm:flex-row items-start sm:items-center justify-between p-5 ${borderColor}`;
+                missionElement.style.borderColor = borderColor.replace('border-', 'var(--'); // Применяем цвет из CSS переменной
+                
+                missionElement.innerHTML = `
+                    <div class="mb-3 sm:mb-0 flex-grow">
+                        <h3 class="text-xl font-semibold text-gray-800">${mission.title}</h3>
+                        <p class="text-sm text-gray-500 mt-1">${mission.description}</p>
+                    </div>
+                    <button id="btn-${mission.id}" class="w-full sm:w-auto mt-4 sm:mt-0 px-6 py-2 text-white btn-status ${buttonClass}"
+                            ${isButtonDisabled ? 'disabled' : ''}
+                            data-mission-id="${mission.id}"
+                            data-mission-title="${mission.title}"
+                    >
+                        ${buttonText}
+                    </button>
+                `;
+                missionsListContainer.appendChild(missionElement);
+
+                const button = document.getElementById(`btn-${mission.id}`);
+                if (!isButtonDisabled) {
+                    button.addEventListener('click', () => {
+                        openReportModal(mission.id, mission.title);
+                    });
+                }
+            });
+        }
+
+        // Запуск инициализации при загрузке страницы
+        initFirebase();
+    </script>
+</body>
+</html>
